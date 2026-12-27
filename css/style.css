@@ -803,3 +803,6 @@ body:has(.nav.is-hidden) .topbar { transform: translateY(-100%); }
 
 /* v18 — 'about you' box */
 .app-form textarea { resize: vertical; min-height: 110px; line-height: 1.6; }
+
+/* v19 — two phones in the top bar: drop the label on small screens */
+@media (max-width: 600px) { .topbar > span { display: none; } .topbar { font-size: 10px; letter-spacing: .12em; } }

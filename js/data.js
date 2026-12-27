@@ -31,8 +31,10 @@ window.ORA = {
     applyUrl: "https://script.google.com/macros/s/AKfycbxRaS0XbZigaW-qSAEQTVqZ2InKPeLJZCo8QqjchP_Q3mQfGfw1Az9hAGsfGxwo-B75/exec", // Google Apps Script web app URL (apps-script/Code.gs). Empty = use FormSubmit below.
     applyKey: "c6284839ef4e19b155ec82cce321dd12", // FormSubmit alias of applyEmail (hides the address) // applications from the form go here (via formsubmit.co)
     scouting: "contact.immmodels@gmail.com",
-    phone: "+30 210 000 0000",
-    phoneHref: "+302100000000", // used in tel: links — digits only, with country code
+    phone: "+30 694 711 3500",
+    phoneHref: "+306947113500", // used in tel: links — digits only, with country code
+    phone2: "+30 694 638 9942",
+    phone2Href: "+306946389942", // second line, shown next to the first
     address: "Leof. Vasilissis Sofias 00, Athens",
     instagram: "@imm.models",
   },

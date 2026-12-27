@@ -23,6 +23,9 @@
   const newsUrl = (n) => `news.html?n=${encodeURIComponent(n.slug)}`;
   // Bookings happen by phone only — every "book" action is a tel: link
   const tel = `tel:${D.brand.phoneHref}`;
+  const tel2 = D.brand.phone2Href ? `tel:${D.brand.phone2Href}` : "";
+  // Both numbers as links, e.g. for the footer and the profile note
+  const phones = (sep) => `<a href="${tel}">${esc(D.brand.phone)}</a>` + (tel2 ? `${sep}<a href="${tel2}">${esc(D.brand.phone2)}</a>` : "");
   const phoneIcon = `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z" fill="currentColor"/></svg>`;
   const newsTitle = (n) => {
     const m = D.modelBySlug(n.model);
@@ -37,9 +40,9 @@
   const header = $("#siteHeader");
   if (header) {
     header.outerHTML = `
-    <div class="topbar"><a href="${tel}">${esc(t("contact.phoneLead"))} &nbsp;·&nbsp; ${esc(D.brand.phone)}</a></div>
+    <div class="topbar"><span>${esc(t("contact.phoneLead"))} &nbsp;·&nbsp; </span>${phones(" &nbsp;·&nbsp; ")}</div>
     <header class="nav" id="nav">
-      <a href="index.html" class="logo" aria-label="IMM — Ionian Model Management"><img src="assets/brand/imm-mark-navy.png?v=23" alt="IMM" width="88" height="33"><small>Ionian Model Management</small></a>
+      <a href="index.html" class="logo" aria-label="IMM — Ionian Model Management"><img src="assets/brand/imm-mark-navy.png?v=24" alt="IMM" width="88" height="33"><small>Ionian Model Management</small></a>
       <nav class="nav__links" id="navLinks" aria-label="Main">
         ${D.divisions.map((d) => `<a href="models.html?cat=${d.key}">${esc(divLabel(d.key))}</a>`).join("")}
         <a href="contact.html#apply">${esc(t("nav.join"))}</a>
@@ -67,12 +70,12 @@
   if (footer) {
     footer.outerHTML = `
     <footer class="footer">
-      <div class="footer__big"><img src="assets/brand/imm-lockup-navy.png?v=23" alt="IMM — Ionian Model Management" width="310" height="133"></div>
+      <div class="footer__big"><img src="assets/brand/imm-lockup-navy.png?v=24" alt="IMM — Ionian Model Management" width="310" height="133"></div>
       <div class="footer__cols">
         <div><p class="footer__h">${esc(t("footer.divisions"))}</p>${D.divisions.map((d) => `<p><a href="models.html?cat=${d.key}">${esc(divLabel(d.key))}</a></p>`).join("")}</div>
-        <div><p class="footer__h">${esc(t("footer.booking"))}</p><p><a href="mailto:${esc(D.brand.email)}">${esc(D.brand.email)}</a></p><p><a href="${tel}">${esc(D.brand.phone)}</a></p></div>
-        <div><p class="footer__h">${esc(t("footer.studio"))}</p><p>${esc(t("brand.address"))}</p><p>${esc(D.brand.instagram)}</p></div>
-        <div><p class="footer__h">&nbsp;</p><p>© ${new Date().getFullYear()} Ionian Model Management.<br>${esc(t("footer.note"))}</p><p><a href="privacy.html">${esc(t("footer.privacy"))}</a></p></div>
+        <div><p class="footer__h">${esc(t("footer.booking"))}</p><p><a href="mailto:${esc(D.brand.email)}">${esc(D.brand.email)}</a></p><p>${phones("<br>")}</p></div>
+        <div><p class="footer__h">${esc(t("footer.studio"))}</p><p>${esc(D.cities.map(v).join(" — "))}</p></div>
+        <div><p class="footer__h">&nbsp;</p><p>© ${new Date().getFullYear()} Ionian Model Management.</p><p><a href="privacy.html">${esc(t("footer.privacy"))}</a></p></div>
       </div>
     </footer>`;
   }
@@ -81,7 +84,13 @@
   I.apply();
   // Pages written in both languages (privacy) show only the current one
   $$("[data-only-lang]").forEach((el) => { el.hidden = el.dataset.onlyLang !== I.lang; });
-  $$("[data-tel]").forEach((a) => { a.href = tel; a.textContent = D.brand.phone; });
+  $$("[data-tel]").forEach((a) => {
+    a.href = tel; a.textContent = D.brand.phone;
+    if (tel2 && !a.nextElementSibling?.matches("[data-tel2]")) {
+      const b = a.cloneNode(); b.removeAttribute("data-tel"); b.setAttribute("data-tel2", ""); b.href = tel2; b.textContent = D.brand.phone2;
+      a.after(b);
+    }
+  });
   $$("[data-mail]").forEach((a) => { a.href = `mailto:${D.brand.email}`; a.textContent = D.brand.email; });
   if (page === "home") document.title = t("meta.home");
   if (page === "contact") document.title = t("meta.contact");
@@ -237,7 +246,7 @@
           <dl class="stats-list">${stats.map(([k, val]) => `<div><dt>${esc(k)}</dt><dd>${esc(val)}</dd></div>`).join("")}</dl>
           <p class="profile__ig">Instagram <a href="#" aria-label="Instagram (placeholder)">${esc(m.instagram)}</a></p>
           <a class="btn btn--dark btn--call" href="${tel}">${phoneIcon}<span>${esc(t("p.call", { name: first }))}</span></a>
-          <p class="profile__callnote">${esc(t("p.callNote"))} <a href="${tel}">${esc(D.brand.phone)}</a></p>
+          <p class="profile__callnote">${esc(t("p.callNote"))} ${phones(" · ")}</p>
         </aside>
       </section>
       ${work.length ? `
